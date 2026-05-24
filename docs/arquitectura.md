@@ -82,3 +82,20 @@ Cada módulo tendrá:
 Rutas independientes
 Controladores independientes
 Modelos independientes
+
+8. Requerimientos funcionales
+- Registrar documentos con folio unico y descripcion adicional.
+- Asignar y turnar documentos por departamento con historial de movimientos.
+- Administrar departamentos (alta, consulta, responsable y descripcion).
+- Gestion de usuarios con roles y restriccion de acceso.
+- Bandeja con filtros por folio, fecha, estado y departamento.
+- Reportes con filtros y exportacion (CSV, TXT, JSON).
+- Dashboard con indicadores, top de departamentos y proximos vencimientos.
+
+9. Requerimientos no funcionales
+- Seguridad: autenticacion JWT, hash de contrasenas con bcrypt.
+- Disponibilidad: manejo de errores y mensajes claros al usuario.
+- Rendimiento: consultas paginadas y filtros en cliente.
+- Usabilidad: interfaz responsive y consistente en colores y estados.
+- Integridad: validacion de datos y estados permitidos.
+- Mantenibilidad: modulos separados por responsabilidad.

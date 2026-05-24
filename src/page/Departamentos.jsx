@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 
 const Departamentos = () => {
@@ -6,6 +6,7 @@ const Departamentos = () => {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ nombre: '', responsable: '', descripcion: '' });
   const [status, setStatus] = useState(null);
+  const [search, setSearch] = useState('');
 
   const fetchDepartamentos = async () => {
     setLoading(true);
@@ -22,6 +23,17 @@ const Departamentos = () => {
   useEffect(() => {
     fetchDepartamentos();
   }, []);
+
+  const filteredDepartamentos = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return departamentos;
+    return departamentos.filter((d) => {
+      return (
+        d.nombre?.toLowerCase().includes(query) ||
+        d.responsable?.toLowerCase().includes(query)
+      );
+    });
+  }, [departamentos, search]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -51,7 +63,19 @@ const Departamentos = () => {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-slate-800">Gestión de Departamentos</h1>
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800">Departamentos del Tec</h1>
+          <p className="mt-2 text-sm text-slate-500">Administra los departamentos oficiales del plantel.</p>
+        </div>
+        <button
+          type="button"
+          onClick={fetchDepartamentos}
+          className="rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+        >
+          Actualizar
+        </button>
+      </div>
       
       <div className="flex flex-col md:flex-row gap-6">
         {/* Formulario para Nuevo Departamento */}
@@ -104,7 +128,15 @@ const Departamentos = () => {
         {/* Lista de Departamentos */}
         <div className="w-full md:w-2/3">
           <div className="bg-white p-5 rounded-lg shadow">
-            <h2 className="text-lg font-bold mb-4 text-slate-700">Departamentos Registrados</h2>
+            <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <h2 className="text-lg font-bold text-slate-700">Departamentos Registrados</h2>
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm md:w-64"
+                placeholder="Buscar departamento"
+              />
+            </div>
             {loading ? (
               <p>Cargando...</p>
             ) : (
@@ -118,10 +150,10 @@ const Departamentos = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {departamentos.length === 0 && (
+                    {filteredDepartamentos.length === 0 && (
                       <tr><td colSpan={3} className="p-4 text-center text-slate-500">No hay departamentos</td></tr>
                     )}
-                    {departamentos.map(d => (
+                    {filteredDepartamentos.map(d => (
                       <tr key={d._id} className="hover:bg-slate-50">
                         <td className="p-3 font-medium text-slate-800">{d.nombre}</td>
                         <td className="p-3 text-slate-600">{d.responsable}</td>

@@ -45,14 +45,6 @@ const Navbar = ({ onMenuClick, isSidebarOpen, onLogout }) => {
             <p className="font-semibold">{userName}</p>
             <p className="text-xs text-slate-500">{role ? role.toUpperCase() : 'Sin sesion'}</p>
           </div>
-          {role === 'administrador' && (
-            <Link
-              to="/register"
-              className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
-            >
-              Nuevo Usuario
-            </Link>
-          )}
           <button
             type="button"
             onClick={onLogout}

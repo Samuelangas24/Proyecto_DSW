@@ -1,7 +1,34 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 
-const estados = ['Recibido', 'Turnado', 'En Atención', 'Atendido', 'Archivado'];
+const estados = ['Recibido', 'Turnado', 'En Atención', 'En Proceso', 'Atendido', 'Completado', 'Archivado'];
+
+const normalizeEstado = (estado) => (
+  (estado || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+);
+
+const getEstadoBadgeClass = (estado) => {
+  switch (normalizeEstado(estado)) {
+    case 'recibido':
+      return 'bg-emerald-100 text-emerald-700';
+    case 'turnado':
+      return 'bg-amber-100 text-amber-700';
+    case 'en atencion':
+    case 'en proceso':
+      return 'bg-sky-100 text-sky-700';
+    case 'atendido':
+      return 'bg-blue-100 text-blue-700';
+    case 'completado':
+      return 'bg-indigo-100 text-indigo-700';
+    case 'archivado':
+      return 'bg-slate-200 text-slate-700';
+    default:
+      return 'bg-slate-100 text-slate-700';
+  }
+};
 
 const Bandeja = () => {
   const [registros, setRegistros] = useState([]);
@@ -250,10 +277,7 @@ const Bandeja = () => {
                       <td className="p-4">{r.departamentoAsignado?.nombre || 'Sin asignar'}</td>
                       <td className="p-4">
                         <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
-                          r.estado === 'Recibido' ? 'bg-emerald-100 text-emerald-700' :
-                          r.estado === 'Turnado' ? 'bg-amber-100 text-amber-700' :
-                          r.estado === 'Atendido' ? 'bg-blue-100 text-blue-700' :
-                          'bg-slate-100 text-slate-700'
+                          getEstadoBadgeClass(r.estado)
                         }`}>
                           {r.estado}
                         </span>
@@ -305,9 +329,19 @@ const Bandeja = () => {
                     <span className="font-medium">Asunto</span>
                     <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-4 text-slate-600">{selectedDoc.asunto}</div>
                   </div>
+                  {selectedDoc.descripcion && (
+                    <div>
+                      <span className="font-medium">Detalles adicionales</span>
+                      <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-4 text-slate-600">
+                        {selectedDoc.descripcion}
+                      </div>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-4">
                     <span className="font-medium">Estado</span>
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">{selectedDoc.estado}</span>
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${getEstadoBadgeClass(selectedDoc.estado)}`}>
+                      {selectedDoc.estado}
+                    </span>
                   </div>
                 </div>
               </div>

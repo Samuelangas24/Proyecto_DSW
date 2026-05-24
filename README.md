@@ -18,9 +18,11 @@ La base de datos se inicializa con los siguientes usuarios de prueba para verifi
 
 | Rol | Correo / Email | Contraseña | Permisos |
 | :--- | :--- | :--- | :--- |
-| **Administrador** | `admin@local` | `admin123` | Acceso total (Crear documentos, departamentos y turnar). |
-| **Oficialía** | `oficialia@local` | `12345` | Puede crear documentos y turnarlos. No puede gestionar departamentos. |
-| **Departamento** | `departamento@local` | `12345` | Solo puede visualizar la bandeja y turnar/responder documentos. |
+| **Administrador** | `admin@local` | `admin123` | Acceso total (crear documentos, departamentos y usuarios). |
+| **Oficialia** | `oficialia@tec.local` | `demo123` | Puede crear documentos y turnarlos. |
+| **Departamento (Sistemas)** | `jefatura.sistemas@tec.local` | `demo123` | Puede atender documentos del departamento asignado. |
+| **Departamento (Servicios Escolares)** | `servicios.escolares@tec.local` | `demo123` | Puede atender documentos del departamento asignado. |
+| **Usuario** | `analista@tec.local` | `demo123` | Acceso basico de consulta. |
 
 ---
 
