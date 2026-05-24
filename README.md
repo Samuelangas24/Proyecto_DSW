@@ -39,6 +39,7 @@ El proyecto está dividido en dos partes. Necesitas **dos terminales** abiertas:
 ### Terminal 1: Iniciar el Backend (Servidor)
 ```bash
 cd backend
+npm run seed
 npm install
 node server.js
 ```
