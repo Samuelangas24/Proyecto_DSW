@@ -44,6 +44,7 @@ router.post('/login', async (req, res) => {
 
         const user = await User.findOne({ email });
         if (!user) return res.status(400).json({ ok: false, error: 'Invalid credentials' });
+        if (user.activo === false) return res.status(403).json({ ok: false, error: 'Usuario dado de baja' });
 
         const ok = await bcrypt.compare(password, user.passwordHash);
         if (!ok) return res.status(400).json({ ok: false, error: 'Invalid credentials' });

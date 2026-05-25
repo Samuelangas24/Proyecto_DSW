@@ -10,6 +10,7 @@ import Reportes from './page/Reportes';
 import Login from './page/Login';
 import RegisterUser from './page/RegisterUser';
 import Departamentos from './page/Departamentos';
+import Usuarios from './page/Usuarios';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -73,6 +74,7 @@ function App() {
                 <Route path="/bandeja" element={<Bandeja />} />
                 <Route path="/reportes" element={<Reportes />} />
                 <Route path="/departamentos" element={<Departamentos />} />
+                <Route path="/usuarios" element={<Usuarios />} />
                 <Route path="/register" element={<RegisterUser />} />
                 <Route path="/login" element={<Navigate to="/" />} />
                 <Route path="*" element={<Navigate to="/" />} />

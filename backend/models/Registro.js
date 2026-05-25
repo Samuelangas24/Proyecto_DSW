@@ -17,6 +17,11 @@ const RegistroSchema = new mongoose.Schema({
     required: true
   },
 
+  descripcion: {
+    type: String,
+    default: ''
+  },
+
   estado: {
     type: String,
     default: 'Recibido'

@@ -45,6 +45,18 @@ router.get('/', async (req, res) => {
             filtro.departamentoAsignado = departamento;
         }
 
+        if (req.user && !['administrador', 'oficialia'].includes(req.user.role)) {
+            let departamentoUsuario = req.user.departamento;
+            if (!departamentoUsuario) {
+                const usuario = await User.findById(req.user.id).populate('departamento');
+                departamentoUsuario = usuario?.departamento?._id || null;
+            }
+            if (!departamentoUsuario) {
+                return res.status(403).json({ ok: false, error: 'No tienes departamento asignado' });
+            }
+            filtro.departamentoAsignado = departamentoUsuario;
+        }
+
         const [docs, total] = await Promise.all([
             Registro.find(filtro)
                 .populate('departamentoAsignado', 'nombre')
@@ -70,7 +82,8 @@ router.get('/', async (req, res) => {
 // Crear registro
 router.post('/', requireRole(['oficialia', 'administrador']), async (req, res) => {
     try {
-        const { remitente, asunto, estado, departamentoAsignado } = req.body;
+        const { remitente, asunto, descripcion } = req.body;
+        const departamentoAsignado = req.body.departamentoAsignado || req.body.departamento || null;
         let { folio } = req.body;
 
         if (!remitente || remitente.trim().length < 3) {
@@ -79,10 +92,6 @@ router.post('/', requireRole(['oficialia', 'administrador']), async (req, res) =
 
         if (!asunto || asunto.trim().length < 5) {
             return res.status(400).json({ ok: false, error: 'El asunto debe tener al menos 5 caracteres' });
-        }
-
-        if (estado && !estadosValidos.includes(estado)) {
-            return res.status(400).json({ ok: false, error: 'Estado invalido' });
         }
 
         if (!folio) {
@@ -95,8 +104,9 @@ router.post('/', requireRole(['oficialia', 'administrador']), async (req, res) =
             folio,
             remitente: remitente.trim(),
             asunto: asunto.trim(),
-            estado: estado || 'Recibido',
-            departamentoAsignado: departamentoAsignado || null
+            descripcion: descripcion ? descripcion.trim() : '',
+            estado: 'Recibido',
+            departamentoAsignado
         });
         res.status(201).json({ ok: true, data: creado });
     } catch (err) {
@@ -135,6 +145,7 @@ router.put('/:id', async (req, res) => {
         const payload = { ...req.body };
         if (payload.remitente) payload.remitente = payload.remitente.trim();
         if (payload.asunto) payload.asunto = payload.asunto.trim();
+        if (payload.descripcion) payload.descripcion = payload.descripcion.trim();
 
         const actualizado = await Registro.findByIdAndUpdate(req.params.id, payload, { new: true })
             .populate('departamentoAsignado', 'nombre');

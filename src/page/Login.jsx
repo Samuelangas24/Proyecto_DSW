@@ -88,8 +88,14 @@ const Login = ({ onLoginSuccess }) => {
 
           <div className="mt-6 space-y-2 text-sm text-slate-500">
             <p>Solicita acceso al administrador del sistema.</p>
-            <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-700">
-              Registrar usuario
+            <p>Si necesitas alta de usuario, contacta al area de oficialia.</p>
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            <p className="font-semibold text-slate-700">Registro de usuarios</p>
+            <p className="mt-1">Crea tu cuenta para acceder al sistema.</p>
+            <Link to="/register" className="mt-3 inline-flex items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+              Ir a registro
             </Link>
           </div>
         </div>

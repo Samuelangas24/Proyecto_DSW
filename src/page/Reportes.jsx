@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
+import { useLocation, useNavigate } from 'react-router-dom';
 import StatCard from '../components/StatCard';
 
 const getDepartamentoNombre = (registro) => (
@@ -9,17 +10,94 @@ const getDepartamentoNombre = (registro) => (
   'Sin asignar'
 );
 
+const normalizeEstado = (estado) => (
+  (estado || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+);
+
+const CERRADO_ESTADOS = new Set(['atendido', 'completado', 'archivado']);
+
+const createEmptyFilters = () => ({
+  folio: '',
+  estadoDocumento: '',
+  departamento: '',
+  desde: '',
+  hasta: '',
+  soloAbiertos: false
+});
+
+const formatLocalDateInput = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const buildFiltersFromParams = (search) => {
+  const params = new URLSearchParams(search);
+  const nextFilters = createEmptyFilters();
+  nextFilters.folio = params.get('folio') || '';
+  nextFilters.estadoDocumento = params.get('estado') || params.get('estadoDocumento') || '';
+  nextFilters.departamento = params.get('departamento') || '';
+  nextFilters.desde = params.get('desde') || '';
+  nextFilters.hasta = params.get('hasta') || '';
+
+  const abiertosParam = (params.get('abiertos') || '').toLowerCase();
+  nextFilters.soloAbiertos = abiertosParam === '1' || abiertosParam === 'true' || abiertosParam === 'si';
+
+  const context = (params.get('context') || '').toLowerCase();
+  if (context === 'incidencias' || context === 'urgentes' || context === 'proximos') {
+    const dias = context === 'incidencias' ? 5 : 3;
+    if (!nextFilters.hasta) {
+      const date = new Date();
+      date.setDate(date.getDate() - dias);
+      nextFilters.hasta = formatLocalDateInput(date);
+    }
+    nextFilters.soloAbiertos = true;
+    if (context === 'proximos' && !nextFilters.desde) {
+      const date = new Date();
+      date.setDate(date.getDate() - (dias + 1));
+      nextFilters.desde = formatLocalDateInput(date);
+    }
+  }
+
+  if (context === 'pendientes-archivo') {
+    nextFilters.estadoDocumento = nextFilters.estadoDocumento || 'Atendido';
+  }
+
+  return nextFilters;
+};
+
+const getEstadoBadgeClass = (estado) => {
+  switch (normalizeEstado(estado)) {
+    case 'recibido':
+      return 'bg-emerald-100 text-emerald-700';
+    case 'turnado':
+      return 'bg-amber-100 text-amber-700';
+    case 'en atencion':
+    case 'en proceso':
+      return 'bg-sky-100 text-sky-700';
+    case 'atendido':
+      return 'bg-blue-100 text-blue-700';
+    case 'completado':
+      return 'bg-indigo-100 text-indigo-700';
+    case 'archivado':
+      return 'bg-slate-200 text-slate-700';
+    default:
+      return 'bg-slate-100 text-slate-700';
+  }
+};
+
 const Reportes = () => {
   const [stats, setStats] = useState(null);
   const [registros, setRegistros] = useState([]);
   const [departamentos, setDepartamentos] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({
-    estadoDocumento: '',
-    departamento: '',
-    desde: '',
-    hasta: ''
-  });
+  const [filters, setFilters] = useState(createEmptyFilters);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const fetchData = async () => {
     setLoading(true);
@@ -45,15 +123,29 @@ const Reportes = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (!location.search) {
+      setFilters(createEmptyFilters());
+      return;
+    }
+    setFilters(buildFiltersFromParams(location.search));
+  }, [location.search]);
+
   const filteredData = useMemo(() => {
     return registros.filter((registro) => {
       const fecha = new Date(registro.createdAt || registro.fecha);
       const deptoId = registro.departamentoAsignado?._id || registro.departamentoAsignado || '';
+      const matchesFolio = filters.folio
+        ? registro.folio?.toLowerCase().includes(filters.folio.toLowerCase())
+        : true;
       const matchesEstado = filters.estadoDocumento ? registro.estado === filters.estadoDocumento : true;
       const matchesDepto = filters.departamento ? deptoId === filters.departamento : true;
       const matchesDesde = filters.desde ? fecha >= new Date(filters.desde) : true;
       const matchesHasta = filters.hasta ? fecha <= new Date(`${filters.hasta}T23:59:59`) : true;
-      return matchesEstado && matchesDepto && matchesDesde && matchesHasta;
+      const matchesAbiertos = filters.soloAbiertos
+        ? !CERRADO_ESTADOS.has(normalizeEstado(registro.estado))
+        : true;
+      return matchesFolio && matchesEstado && matchesDepto && matchesDesde && matchesHasta && matchesAbiertos;
     });
   }, [registros, filters]);
 
@@ -164,8 +256,6 @@ const Reportes = () => {
     URL.revokeObjectURL(url);
   };
 
-  const maxCount = Math.max(...Object.values(estadoCounts), 1);
-
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -183,13 +273,22 @@ const Reportes = () => {
       </div>
 
       <div className="grid gap-6 md:grid-cols-4">
-        <StatCard title="Total" value={stats?.total || registros.length} color="bg-emerald-500" icon="DOC" />
-        <StatCard title="Recibidos" value={estadoCounts.Recibido || stats?.byEstado?.Recibido || 0} color="bg-sky-500" icon="IN" />
-        <StatCard title="Turnados" value={estadoCounts.Turnado || stats?.byEstado?.Turnado || 0} color="bg-amber-500" icon="GO" />
-        <StatCard title="Archivados" value={estadoCounts.Archivado || stats?.byEstado?.Archivado || 0} color="bg-slate-700" icon="OK" />
+        <StatCard title="Total" value={stats?.total || registros.length} color="bg-emerald-500" iconClass="fa-solid fa-layer-group" />
+        <StatCard title="Recibidos" value={estadoCounts.Recibido || stats?.byEstado?.Recibido || 0} color="bg-sky-500" iconClass="fa-solid fa-inbox" />
+        <StatCard title="Turnados" value={estadoCounts.Turnado || stats?.byEstado?.Turnado || 0} color="bg-amber-500" iconClass="fa-solid fa-paper-plane" />
+        <StatCard title="Archivados" value={estadoCounts.Archivado || stats?.byEstado?.Archivado || 0} color="bg-slate-700" iconClass="fa-solid fa-box-open" />
       </div>
 
-      <div className="grid gap-4 rounded-3xl bg-white p-6 shadow lg:grid-cols-4">
+      <div className="grid gap-4 rounded-3xl bg-white p-6 shadow lg:grid-cols-6">
+        <div className="space-y-2">
+          <label className="text-sm font-semibold text-slate-700">Folio</label>
+          <input
+            value={filters.folio}
+            onChange={(e) => setFilters((prev) => ({ ...prev, folio: e.target.value }))}
+            className="w-full rounded-3xl border border-slate-200 px-4 py-3"
+            placeholder="Buscar folio"
+          />
+        </div>
         <div className="space-y-2">
           <label className="text-sm font-semibold text-slate-700">Desde</label>
           <input
@@ -230,6 +329,18 @@ const Reportes = () => {
             {estados.map((estado) => <option key={estado} value={estado}>{estado}</option>)}
           </select>
         </div>
+        <div className="space-y-2">
+          <label className="text-sm font-semibold text-slate-700">Seguimiento</label>
+          <label className="flex items-center gap-3 rounded-3xl border border-slate-200 px-4 py-3 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-slate-900"
+              checked={filters.soloAbiertos}
+              onChange={(e) => setFilters((prev) => ({ ...prev, soloAbiertos: e.target.checked }))}
+            />
+            Solo abiertos
+          </label>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-3xl bg-white shadow">
@@ -239,10 +350,20 @@ const Reportes = () => {
             <p className="text-sm text-slate-500">Total de registros: {filteredData.length}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button onClick={() => setFilters({ estadoDocumento: '', departamento: '', desde: '', hasta: '' })} className="rounded-3xl border border-slate-200 px-5 py-3 text-slate-700 hover:bg-slate-50">Limpiar Filtros</button>
+            <button
+              onClick={() => {
+                setFilters(createEmptyFilters());
+                if (location.search) {
+                  navigate('/reportes', { replace: true });
+                }
+              }}
+              className="rounded-3xl border border-slate-200 px-5 py-3 text-slate-700 hover:bg-slate-50"
+            >
+              Limpiar Filtros
+            </button>
             <button onClick={descargarCSV} className="rounded-3xl bg-emerald-600 px-5 py-3 text-white hover:bg-emerald-700">CSV</button>
             <button onClick={descargarTXT} className="rounded-3xl bg-red-600 px-5 py-3 text-white hover:bg-red-700">TXT</button>
-            <button onClick={descargarJSON} className="rounded-3xl bg-purple-600 px-5 py-3 text-white hover:bg-purple-700">JSON</button>
+            <button onClick={descargarJSON} className="rounded-3xl bg-slate-800 px-5 py-3 text-white hover:bg-slate-900">JSON</button>
           </div>
         </div>
 
@@ -277,10 +398,7 @@ const Reportes = () => {
                       <td className="p-4">{getDepartamentoNombre(row)}</td>
                       <td className="p-4">
                         <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
-                          row.estado === 'Recibido' ? 'bg-sky-100 text-sky-700' :
-                          row.estado === 'Turnado' ? 'bg-amber-100 text-amber-700' :
-                          row.estado === 'Atendido' ? 'bg-emerald-100 text-emerald-700' :
-                          'bg-slate-100 text-slate-700'
+                          getEstadoBadgeClass(row.estado)
                         }`}>
                           {row.estado}
                         </span>
@@ -295,43 +413,6 @@ const Reportes = () => {
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <div className="rounded-3xl bg-white p-6 shadow">
-          <h3 className="mb-4 text-lg font-semibold">Distribucion por Estado</h3>
-          <div className="space-y-4">
-            {Object.entries(estadoCounts).map(([estado, count]) => (
-              <div key={estado}>
-                <div className="mb-1 flex justify-between text-sm">
-                  <span className="font-medium text-slate-700">{estado}</span>
-                  <span className="text-slate-500">{count}</span>
-                </div>
-                <div className="h-3 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full rounded-full bg-slate-900" style={{ width: `${(count / maxCount) * 100}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-3xl bg-white p-6 shadow">
-          <h3 className="mb-4 text-lg font-semibold">Top Remitentes</h3>
-          {stats?.byRemitente && Object.keys(stats.byRemitente).length > 0 ? (
-            <div className="space-y-2">
-              {Object.entries(stats.byRemitente)
-                .sort(([, a], [, b]) => b - a)
-                .slice(0, 10)
-                .map(([remitente, cantidad]) => (
-                  <div key={remitente} className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 p-3">
-                    <span className="font-medium text-slate-700">{remitente}</span>
-                    <span className="rounded-full bg-slate-900 px-3 py-1 text-sm font-bold text-white">{cantidad}</span>
-                  </div>
-                ))}
-            </div>
-          ) : (
-            <p className="text-sm text-slate-500">Sin remitentes para mostrar.</p>
-          )}
-        </div>
-      </div>
     </div>
   );
 };

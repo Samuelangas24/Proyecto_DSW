@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 
 const Sidebar = ({ isOpen, onClose, onLogout }) => {
   const [userRole, setUserRole] = useState(null);
@@ -18,7 +18,11 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
     }
   }, []);
 
-  const linkClass = 'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-200 transition hover:bg-white/10 hover:text-white';
+  const linkClass = ({ isActive }) => (
+    `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+      isActive ? 'bg-white/15 text-white shadow-sm' : 'text-slate-200 hover:bg-white/10 hover:text-white'
+    }`
+  );
 
   return (
     <aside
@@ -46,31 +50,34 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
       <nav className="flex-1 space-y-1 px-4 py-6 text-sm">
         <div className="space-y-1">
           <p className="px-4 pb-2 text-[10px] uppercase tracking-[0.2em] text-slate-500">Navegacion</p>
-          <Link to="/" onClick={onClose} className={linkClass}>
+          <NavLink to="/" onClick={onClose} className={linkClass}>
             <span>Inicio</span>
-          </Link>
+          </NavLink>
           {(userRole === 'administrador' || userRole === 'oficialia') && (
-            <Link to="/registro" onClick={onClose} className={linkClass}>
+            <NavLink to="/registro" onClick={onClose} className={linkClass}>
               <span>Nuevo Registro</span>
-            </Link>
+            </NavLink>
           )}
-          <Link to="/bandeja" onClick={onClose} className={linkClass}>
+          <NavLink to="/bandeja" onClick={onClose} className={linkClass}>
             <span>Bandeja de Entrada</span>
-          </Link>
-          <Link to="/reportes" onClick={onClose} className={linkClass}>
+          </NavLink>
+          <NavLink to="/reportes" onClick={onClose} className={linkClass}>
             <span>Reportes</span>
-          </Link>
+          </NavLink>
         </div>
 
         {userRole === 'administrador' && (
           <div className="mt-6 space-y-1">
             <p className="px-4 pb-2 text-[10px] uppercase tracking-[0.2em] text-slate-500">Administracion</p>
-            <Link to="/departamentos" onClick={onClose} className={linkClass}>
+            <NavLink to="/departamentos" onClick={onClose} className={linkClass}>
               <span>Departamentos</span>
-            </Link>
-            <Link to="/register" onClick={onClose} className={linkClass}>
+            </NavLink>
+            <NavLink to="/usuarios" onClick={onClose} className={linkClass}>
+              <span>Gestion Usuarios</span>
+            </NavLink>
+            <NavLink to="/register" onClick={onClose} className={linkClass}>
               <span>Crear Usuario</span>
-            </Link>
+            </NavLink>
           </div>
         )}
       </nav>
