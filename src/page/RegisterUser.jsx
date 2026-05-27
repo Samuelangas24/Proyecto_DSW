@@ -8,7 +8,7 @@ const RegisterUser = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'oficialia',
+    role: 'usuario',
     departamento: ''
   });
   const [departamentos, setDepartamentos] = useState([]);
@@ -71,18 +71,7 @@ const RegisterUser = () => {
         departamento: form.departamento || null
       });
 
-      setStatus('ok');
-      setForm({
-        nombre: '',
-        email: '',
-        password: '',
-        confirmPassword: '',
-        role: 'oficialia',
-        departamento: ''
-      });
-      setTimeout(() => {
-        setStatus(null);
-      }, 3000);
+      navigate('/');
     } catch (err) {
       console.error(err);
       const errorMsg = err.response?.data?.error || 'Error al crear usuario';
@@ -151,21 +140,6 @@ const RegisterUser = () => {
             className="w-full rounded-lg border-2 border-slate-300 p-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
             required
           />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-bold text-slate-700">Rol *</label>
-          <select
-            name="role"
-            value={form.role}
-            onChange={handleChange}
-            className="w-full rounded-lg border-2 border-slate-300 p-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-          >
-            <option value="usuario">Usuario Regular</option>
-            <option value="oficialia">Oficialia</option>
-            <option value="departamento">Departamento</option>
-            <option value="administrador">Administrador</option>
-          </select>
         </div>
 
         <div>
