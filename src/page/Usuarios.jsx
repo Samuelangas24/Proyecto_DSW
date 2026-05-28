@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 
 const Usuarios = () => {
@@ -157,6 +158,12 @@ const Usuarios = () => {
           <p className="mt-2 text-slate-500">Administra usuarios, roles y departamentos asignados.</p>
         </div>
         <div className="flex flex-wrap gap-3">
+          <Link
+            to="/register"
+            className="rounded-2xl bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
+          >
+            + Crear Usuario
+          </Link>
           <button
             onClick={fetchUsuarios}
             disabled={loading}

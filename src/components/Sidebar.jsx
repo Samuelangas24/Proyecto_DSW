@@ -53,11 +53,6 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
           <NavLink to="/" onClick={onClose} className={linkClass}>
             <span>Inicio</span>
           </NavLink>
-          {(userRole === 'administrador' || userRole === 'oficialia') && (
-            <NavLink to="/registro" onClick={onClose} className={linkClass}>
-              <span>Nuevo Registro</span>
-            </NavLink>
-          )}
           <NavLink to="/bandeja" onClick={onClose} className={linkClass}>
             <span>Bandeja de Entrada</span>
           </NavLink>
@@ -74,9 +69,6 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
             </NavLink>
             <NavLink to="/usuarios" onClick={onClose} className={linkClass}>
               <span>Gestion Usuarios</span>
-            </NavLink>
-            <NavLink to="/register" onClick={onClose} className={linkClass}>
-              <span>Crear Usuario</span>
             </NavLink>
           </div>
         )}
