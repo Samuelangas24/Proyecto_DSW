@@ -35,7 +35,12 @@ const Navbar = ({ onMenuClick, isSidebarOpen, onLogout }) => {
             </span>
           </button>
           <div>
-            <h1 className="text-lg font-bold text-slate-950 sm:text-xl">Sistema de Oficialia de Partes</h1>
+            <Link
+              to="/"
+              className="block text-lg font-bold text-slate-950 transition hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-400 sm:text-xl"
+            >
+              Sistema de Oficialia de Partes
+            </Link>
             <p className="text-sm text-slate-600">Panel administrativo para control de documentos y turnos.</p>
           </div>
         </div>

@@ -20,28 +20,28 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
 
   const linkClass = ({ isActive }) => (
     `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-      isActive ? 'bg-white/15 text-white shadow-sm' : 'text-slate-200 hover:bg-white/10 hover:text-white'
+      isActive ? 'bg-sky-100 text-sky-900 shadow-sm' : 'text-slate-600 hover:bg-white/80 hover:text-slate-950'
     }`
   );
 
   return (
     <aside
-      className={`fixed left-0 top-0 z-40 flex h-full w-[19rem] max-w-[86vw] flex-col overflow-hidden border-r border-white/10 bg-slate-950/90 text-white shadow-2xl shadow-slate-950/30 backdrop-blur-2xl transition-transform duration-300 ease-out ${
+      className={`fixed left-0 top-0 z-40 flex h-full w-[19rem] max-w-[86vw] flex-col overflow-hidden border-r border-white/70 bg-white/85 text-slate-900 shadow-2xl shadow-slate-900/15 backdrop-blur-2xl transition-transform duration-300 ease-out ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       }`}
       aria-hidden={!isOpen}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 p-6">
+      <div className="flex items-start justify-between gap-4 border-b border-sky-100/80 p-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-slate-400">Instituto Educativo Innovacion</p>
-          <h2 className="mt-3 text-2xl font-semibold">Sistema de Oficialia</h2>
+          <p className="text-xs uppercase tracking-[0.25em] text-sky-700">Instituto Educativo Innovacion</p>
+          <h2 className="mt-3 text-2xl font-semibold text-slate-950">Sistema de Oficialia</h2>
           <p className="mt-1 text-xs text-slate-500">Panel administrativo</p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar menu"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-xl leading-none text-slate-300 transition hover:bg-white/10 hover:text-white"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-sky-100 bg-white/70 text-xl leading-none text-slate-600 shadow-sm transition hover:bg-white hover:text-slate-950"
         >
           x
         </button>
@@ -82,15 +82,15 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
         )}
       </nav>
 
-      <div className="space-y-3 border-t border-white/10 bg-slate-950/70 px-6 py-4 text-xs text-slate-500">
+      <div className="space-y-3 border-t border-sky-100/80 bg-sky-50/70 px-6 py-4 text-xs text-slate-500">
         <div>
-          <p className="font-semibold text-slate-200">Rol actual</p>
+          <p className="font-semibold text-slate-800">Rol actual</p>
           <p>{userRole ? userRole.toUpperCase() : 'INVITADO'}</p>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="w-full rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+          className="w-full rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
         >
           Cerrar Sesion
         </button>
