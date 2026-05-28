@@ -27,13 +27,16 @@ app.use((req, res, next) => {
     next();
 });
 
+// Rutas publicas (no requieren token)
+app.use('/api/auth', authRoutes);
+
+// Proteger todas las rutas debajo de esta linea
 app.use(verifyToken);
 
 app.get('/', (req, res) => {
     res.json({ mensaje: 'API Oficialia DSW funcionando' });
 });
 
-app.use('/api/auth', authRoutes);
 app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/registro', documentosRoutes);
 app.use('/api/documentos', documentosRoutes);
@@ -46,9 +49,13 @@ const path = require('path');
 // Servir archivos estaticos del frontend (React)
 app.use(express.static(path.join(__dirname, '../build')));
 
-// Para cualquier otra ruta, devolver el index.html de React
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../build', 'index.html'));
+// Para cualquier otra ruta que no sea de la API, devolver el index.html de React
+app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api/')) {
+        res.sendFile(path.join(__dirname, '../build', 'index.html'));
+    } else {
+        res.status(404).json({ error: 'Ruta no encontrada' });
+    }
 });
 
 const PORT = process.env.PORT || 3001;
