@@ -16,6 +16,10 @@ router.post('/', async (req, res) => {
         const doc = await Registro.findById(documentoId);
         if (!doc) return res.status(404).json({ ok: false, error: 'Documento no encontrado' });
 
+        if (doc.estado === 'Archivado') {
+            return res.status(400).json({ ok: false, error: 'Un documento archivado ya no puede ser modificado ni turnado.' });
+        }
+
         const turno = await Turno.create({
             documento: documentoId,
             usuario: req.user.id,

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 
 const estados = ['Recibido', 'Turnado', 'En Atención', 'En Proceso', 'Atendido', 'Completado', 'Archivado'];
@@ -31,6 +32,9 @@ const getEstadoBadgeClass = (estado) => {
 };
 
 const Bandeja = () => {
+  const [searchParams] = useSearchParams();
+  const estadoInicial = searchParams.get('estado') || '';
+
   const [registros, setRegistros] = useState([]);
   const [departamentos, setDepartamentos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +43,7 @@ const Bandeja = () => {
   const [filters, setFilters] = useState({
     folio: '',
     fecha: '',
-    estado: '',
+    estado: estadoInicial,
     departamento: ''
   });
   const [selectedDoc, setSelectedDoc] = useState(null);
@@ -100,10 +104,11 @@ const Bandeja = () => {
     });
   }, [registros, filters.folio, filters.fecha]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredRegistros.length / 5));
+  const Math_ceil = Math.ceil;
+  const totalPages = Math.max(1, Math_ceil(filteredRegistros.length / 10));
   const paginatedRegistros = useMemo(() => {
-    const start = (page - 1) * 5;
-    return filteredRegistros.slice(start, start + 5);
+    const start = (page - 1) * 10;
+    return filteredRegistros.slice(start, start + 10);
   }, [filteredRegistros, page]);
 
   const abrirModal = async (doc) => {
@@ -167,7 +172,19 @@ const Bandeja = () => {
           <h1 className="text-3xl font-bold text-slate-900">Bandeja de Entrada</h1>
           <p className="mt-2 text-slate-500">Filtra documentos por folio, fecha, estado o departamento.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="flex flex-wrap gap-3">
+          {(userRole === 'administrador' || userRole === 'oficialia') && (
+            <Link
+              to="/registro"
+              className="rounded-2xl bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
+            >
+              + Nuevo Registro
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-3xl bg-emerald-500/10 px-4 py-4">
             <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Total</p>
             <p className="text-2xl font-semibold text-slate-900">{registros.length}</p>
@@ -185,7 +202,6 @@ const Bandeja = () => {
             <p className="text-2xl font-semibold text-slate-900">{registros.filter((r) => r.estado === 'Archivado').length}</p>
           </div>
         </div>
-      </div>
 
       <div className="rounded-3xl bg-white p-6 shadow">
         <div className="grid gap-4 lg:grid-cols-4">
@@ -285,7 +301,7 @@ const Bandeja = () => {
                       <td className="p-4 text-slate-500">{Math.max(1, Math.floor((new Date() - new Date(r.createdAt)) / (1000 * 60 * 60 * 24)))}</td>
                       <td className="p-4 text-right">
                         <div className="flex justify-end gap-2">
-                          <button onClick={() => abrirModal(r)} className="rounded-full border border-slate-200 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100">Gestionar</button>
+                          <button onClick={() => abrirModal(r)} className="rounded-full border border-slate-200 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100">Ver</button>
                           {userRole === 'administrador' && (
                             <button onClick={() => handleDelete(r._id)} className="rounded-full border border-red-200 px-3 py-1 text-sm font-medium text-red-600 hover:bg-red-50">Eliminar</button>
                           )}
@@ -348,44 +364,52 @@ const Bandeja = () => {
 
               <div className="rounded-3xl bg-white p-6 shadow-sm">
                 <h3 className="mb-4 text-lg font-semibold">Gestionar Seguimiento</h3>
-                <form onSubmit={handleTurnar} className="space-y-4">
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">Nuevo estado</label>
-                    <select
-                      value={formTurno.estadoNuevo}
-                      onChange={(e) => setFormTurno((prev) => ({ ...prev, estadoNuevo: e.target.value }))}
-                      className="w-full rounded-2xl border border-slate-200 px-4 py-3"
-                    >
-                      {estados.map((estado) => <option key={estado} value={estado}>{estado}</option>)}
-                    </select>
+                
+                {selectedDoc.estado === 'Archivado' ? (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-sm text-amber-700">
+                    <p className="font-semibold">Documento Archivado</p>
+                    <p className="mt-1">Este documento ha llegado al final de su ciclo de vida y ya no puede recibir nuevos turnos ni cambiar de estado.</p>
                   </div>
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">Departamento destino</label>
-                    <select
-                      value={formTurno.departamentoDestino}
-                      onChange={(e) => setFormTurno((prev) => ({ ...prev, departamentoDestino: e.target.value }))}
-                      className="w-full rounded-2xl border border-slate-200 px-4 py-3"
-                    >
-                      <option value="">Sin cambio</option>
-                      {departamentos.map((d) => <option key={d._id} value={d._id}>{d.nombre}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">Observaciones</label>
-                    <textarea
-                      value={formTurno.observaciones}
-                      onChange={(e) => setFormTurno((prev) => ({ ...prev, observaciones: e.target.value }))}
-                      className="w-full rounded-2xl border border-slate-200 px-4 py-3"
-                      rows="3"
-                      required
-                    />
-                  </div>
-                  {actionStatus === 'ok' && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Movimiento guardado.</p>}
-                  {actionStatus?.error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{actionStatus.error}</p>}
-                  <button disabled={actionStatus === 'enviando'} className="w-full rounded-3xl bg-slate-900 px-4 py-3 font-semibold text-white disabled:opacity-50">
-                    {actionStatus === 'enviando' ? 'Guardando...' : 'Guardar Seguimiento'}
-                  </button>
-                </form>
+                ) : (
+                  <form onSubmit={handleTurnar} className="space-y-4">
+                    <div>
+                      <label className="mb-2 block text-sm font-semibold text-slate-700">Nuevo estado</label>
+                      <select
+                        value={formTurno.estadoNuevo}
+                        onChange={(e) => setFormTurno((prev) => ({ ...prev, estadoNuevo: e.target.value }))}
+                        className="w-full rounded-2xl border border-slate-200 px-4 py-3"
+                      >
+                        {estados.map((estado) => <option key={estado} value={estado}>{estado}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-2 block text-sm font-semibold text-slate-700">Departamento destino</label>
+                      <select
+                        value={formTurno.departamentoDestino}
+                        onChange={(e) => setFormTurno((prev) => ({ ...prev, departamentoDestino: e.target.value }))}
+                        className="w-full rounded-2xl border border-slate-200 px-4 py-3"
+                      >
+                        <option value="">Sin cambio</option>
+                        {departamentos.map((d) => <option key={d._id} value={d._id}>{d.nombre}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-2 block text-sm font-semibold text-slate-700">Observaciones</label>
+                      <textarea
+                        value={formTurno.observaciones}
+                        onChange={(e) => setFormTurno((prev) => ({ ...prev, observaciones: e.target.value }))}
+                        className="w-full rounded-2xl border border-slate-200 px-4 py-3"
+                        rows="3"
+                        required
+                      />
+                    </div>
+                    {actionStatus === 'ok' && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Movimiento guardado.</p>}
+                    {actionStatus?.error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{actionStatus.error}</p>}
+                    <button disabled={actionStatus === 'enviando'} className="w-full rounded-3xl bg-slate-900 px-4 py-3 font-semibold text-white disabled:opacity-50">
+                      {actionStatus === 'enviando' ? 'Guardando...' : 'Guardar Seguimiento'}
+                    </button>
+                  </form>
+                )}
 
                 <h3 className="mb-4 mt-8 text-lg font-semibold">Linea de Tiempo</h3>
                 {historial.length === 0 ? (

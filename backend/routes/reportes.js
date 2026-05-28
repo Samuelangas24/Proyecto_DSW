@@ -1,16 +1,33 @@
 const express = require('express');
 const Registro = require('../models/Registro');
+const User = require('../models/User');
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
     try {
-        const total = await Registro.countDocuments();
+        const filtro = {};
+
+        if (req.user && !['administrador', 'oficialia'].includes(req.user.role)) {
+            let departamentoUsuario = req.user.departamento;
+            if (!departamentoUsuario) {
+                const usuario = await User.findById(req.user.id).populate('departamento');
+                departamentoUsuario = usuario?.departamento?._id || null;
+            }
+            if (!departamentoUsuario) {
+                return res.status(403).json({ ok: false, error: 'No tienes departamento asignado' });
+            }
+            filtro.departamentoAsignado = departamentoUsuario;
+        }
+
+        const total = await Registro.countDocuments(filtro);
 
         const byEstadoAgg = await Registro.aggregate([
+            { $match: filtro },
             { $group: { _id: '$estado', count: { $sum: 1 } } }
         ]);
         const byRemitenteAgg = await Registro.aggregate([
+            { $match: filtro },
             { $group: { _id: '$remitente', count: { $sum: 1 } } },
             { $sort: { count: -1 } }
         ]);

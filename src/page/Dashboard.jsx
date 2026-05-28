@@ -106,17 +106,19 @@ const Dashboard = () => {
   const [topDepartamentos, setTopDepartamentos] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [searchRecent, setSearchRecent] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [pageRecent, setPageRecent] = useState(1);
   const [error, setError] = useState(null);
 
   const fetchDashboard = async () => {
-    setLoading(true);
     setError(null);
     try {
+      const token = localStorage.getItem('token');
+      const config = { headers: { Authorization: `Bearer ${token}` } };
+      
       const [reportesRes, bandejaRes, departamentosRes] = await Promise.all([
-        axios.get('http://localhost:3001/reportes'),
-        axios.get('http://localhost:3001/bandeja', { params: { limite: 1000 } }),
-        axios.get('http://localhost:3001/departamentos')
+        axios.get('http://localhost:3001/reportes', config),
+        axios.get('http://localhost:3001/bandeja', { ...config, params: { limite: 1000 } }),
+        axios.get('http://localhost:3001/departamentos', config)
       ]);
 
       const registros = bandejaRes.data.data || [];
@@ -296,8 +298,6 @@ const Dashboard = () => {
       setTopDepartamentos([]);
       setRecentDocuments([]);
       setTasks([]);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -313,9 +313,15 @@ const Dashboard = () => {
     });
   }, [recentDocuments, searchRecent]);
 
+  const Math_ceil = Math.ceil;
+  const totalPagesRecent = Math.max(1, Math_ceil(filteredRecent.length / 10));
+  const paginatedRecent = useMemo(() => {
+    const start = (pageRecent - 1) * 10;
+    return filteredRecent.slice(start, start + 10);
+  }, [filteredRecent, pageRecent]);
+
   const incidenciasQuery = `/reportes?context=incidencias&abiertos=1&hasta=${getFechaDiasAtras(DIAS_RETRASO)}`;
   const proximosQuery = `/reportes?context=proximos&abiertos=1`;
-  const pendientesArchivoQuery = `/reportes?context=pendientes-archivo&estado=Atendido`;
   const urgentesQuery = `/reportes?context=urgentes&abiertos=1&hasta=${getFechaDiasAtras(DIAS_ALERTA)}`;
 
   return (
@@ -330,12 +336,24 @@ const Dashboard = () => {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-6">
-        <StatCard title="Documentos Registrados" value={stats.registrados} color="bg-emerald-500" iconClass="fa-solid fa-file-lines" />
-        <StatCard title="Pendientes" value={stats.pendientes} color="bg-amber-500" iconClass="fa-solid fa-hourglass-half" />
-        <StatCard title="En Proceso" value={stats.enProceso} color="bg-sky-500" iconClass="fa-solid fa-spinner" />
-        <StatCard title="Turnos Abiertos" value={stats.turno} color="bg-cyan-500" iconClass="fa-solid fa-arrows-rotate" />
-        <StatCard title="Atendidos" value={stats.atendidos} color="bg-indigo-500" iconClass="fa-solid fa-clipboard-check" />
-        <StatCard title="Archivados" value={stats.archivados} color="bg-slate-700" iconClass="fa-solid fa-box-archive" />
+        <Link to="/bandeja" className="transition hover:-translate-y-1 hover:shadow-lg rounded-3xl block">
+          <StatCard title="Documentos Registrados" value={stats.registrados} color="bg-emerald-500" iconClass="fa-solid fa-file-lines" />
+        </Link>
+        <Link to="/bandeja?estado=Recibido" className="transition hover:-translate-y-1 hover:shadow-lg rounded-3xl block">
+          <StatCard title="Pendientes" value={stats.pendientes} color="bg-amber-500" iconClass="fa-solid fa-hourglass-half" />
+        </Link>
+        <Link to="/bandeja?estado=En Proceso" className="transition hover:-translate-y-1 hover:shadow-lg rounded-3xl block">
+          <StatCard title="En Proceso" value={stats.enProceso} color="bg-sky-500" iconClass="fa-solid fa-spinner" />
+        </Link>
+        <Link to="/bandeja?estado=Turnado" className="transition hover:-translate-y-1 hover:shadow-lg rounded-3xl block">
+          <StatCard title="Turnos Abiertos" value={stats.turno} color="bg-cyan-500" iconClass="fa-solid fa-arrows-rotate" />
+        </Link>
+        <Link to="/bandeja?estado=Atendido" className="transition hover:-translate-y-1 hover:shadow-lg rounded-3xl block">
+          <StatCard title="Atendidos" value={stats.atendidos} color="bg-indigo-500" iconClass="fa-solid fa-clipboard-check" />
+        </Link>
+        <Link to="/bandeja?estado=Archivado" className="transition hover:-translate-y-1 hover:shadow-lg rounded-3xl block">
+          <StatCard title="Archivados" value={stats.archivados} color="bg-slate-700" iconClass="fa-solid fa-box-archive" />
+        </Link>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.8fr_1fr]">
@@ -544,12 +562,12 @@ const Dashboard = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredRecent.length === 0 ? (
+              {paginatedRecent.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-6 text-center text-slate-500">No hay documentos recientes.</td>
                 </tr>
               ) : (
-                filteredRecent.map((doc) => (
+                paginatedRecent.map((doc) => (
                   <tr key={doc.folio} className="transition-colors hover:bg-slate-50">
                     <td className="p-3 font-medium text-slate-900">{doc.folio}</td>
                     <td className="p-3 text-slate-500">{doc.remitente}</td>
@@ -567,6 +585,25 @@ const Dashboard = () => {
               )}
             </tbody>
           </table>
+        </div>
+        <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+          <div className="text-sm text-slate-500">Pagina {pageRecent} de {totalPagesRecent}</div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setPageRecent((p) => Math.max(1, p - 1))}
+              disabled={pageRecent === 1}
+              className="rounded-xl border border-slate-200 px-3 py-1 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+            >
+              Anterior
+            </button>
+            <button
+              onClick={() => setPageRecent((p) => Math.min(totalPagesRecent, p + 1))}
+              disabled={pageRecent === totalPagesRecent}
+              className="rounded-xl border border-slate-200 px-3 py-1 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+            >
+              Siguiente
+            </button>
+          </div>
         </div>
       </div>
     </div>
