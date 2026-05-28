@@ -116,9 +116,9 @@ const Dashboard = () => {
       const config = { headers: { Authorization: `Bearer ${token}` } };
       
       const [reportesRes, bandejaRes, departamentosRes] = await Promise.all([
-        axios.get('http://localhost:3001/reportes', config),
-        axios.get('http://localhost:3001/bandeja', { ...config, params: { limite: 1000 } }),
-        axios.get('http://localhost:3001/departamentos', config)
+        axios.get('/api/reportes', config),
+        axios.get('/api/bandeja', { ...config, params: { limite: 1000 } }),
+        axios.get('/api/departamentos', config)
       ]);
 
       const registros = bandejaRes.data.data || [];

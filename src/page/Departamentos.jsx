@@ -11,7 +11,7 @@ const Departamentos = () => {
   const fetchDepartamentos = async () => {
     setLoading(true);
     try {
-      const res = await axios.get('http://localhost:3001/departamentos');
+      const res = await axios.get('/api/departamentos');
       setDepartamentos(res.data.data || []);
     } catch (err) {
       console.error('Error cargando departamentos', err);
@@ -51,7 +51,7 @@ const Departamentos = () => {
       const token = localStorage.getItem('token');
       const config = { headers: { Authorization: `Bearer ${token}` } };
       
-      await axios.post('http://localhost:3001/departamentos', form, config);
+      await axios.post('/api/departamentos', form, config);
       setStatus('ok');
       setForm({ nombre: '', responsable: '', descripcion: '' });
       fetchDepartamentos(); // Recargar la lista

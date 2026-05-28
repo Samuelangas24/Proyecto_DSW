@@ -103,9 +103,9 @@ const Reportes = () => {
     setLoading(true);
     try {
       const [statsRes, registrosRes, departamentosRes] = await Promise.all([
-        axios.get('http://localhost:3001/reportes'),
-        axios.get('http://localhost:3001/bandeja', { params: { limite: 1000 } }),
-        axios.get('http://localhost:3001/departamentos')
+        axios.get('/api/reportes'),
+        axios.get('/api/bandeja', { params: { limite: 1000 } }),
+        axios.get('/api/departamentos')
       ]);
       setStats(statsRes.data.data);
       setRegistros(registrosRes.data.data || []);

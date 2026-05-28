@@ -54,7 +54,7 @@ const Bandeja = () => {
   const fetchRegistros = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axios.get('http://localhost:3001/bandeja', {
+      const res = await axios.get('/api/bandeja', {
         params: {
           estado: filters.estado || undefined,
           departamento: filters.departamento || undefined,
@@ -71,7 +71,7 @@ const Bandeja = () => {
 
   const fetchDepartamentos = async () => {
     try {
-      const res = await axios.get('http://localhost:3001/departamentos');
+      const res = await axios.get('/api/departamentos');
       setDepartamentos(res.data.data || []);
     } catch (err) {
       console.error('Error cargando departamentos', err);
@@ -116,7 +116,7 @@ const Bandeja = () => {
     setFormTurno({ estadoNuevo: doc.estado, departamentoDestino: doc.departamentoAsignado?._id || '', observaciones: '' });
     setActionStatus(null);
     try {
-      const res = await axios.get(`http://localhost:3001/turnos/${doc._id}`);
+      const res = await axios.get(`/api/turnos/${doc._id}`);
       setHistorial(res.data.data || []);
     } catch (err) {
       console.error('Error cargando historial', err);
@@ -133,7 +133,7 @@ const Bandeja = () => {
     e.preventDefault();
     setActionStatus('enviando');
     try {
-      await axios.post('http://localhost:3001/turnos', {
+      await axios.post('/api/turnos', {
         documentoId: selectedDoc._id,
         estadoNuevo: formTurno.estadoNuevo,
         departamentoDestino: formTurno.departamentoDestino || null,
@@ -152,7 +152,7 @@ const Bandeja = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Seguro que deseas eliminar este documento permanentemente?')) return;
     try {
-      await axios.delete(`http://localhost:3001/registro/${id}`);
+      await axios.delete(`/api/registro/${id}`);
       fetchRegistros();
     } catch (err) {
       console.error('Error al eliminar', err);

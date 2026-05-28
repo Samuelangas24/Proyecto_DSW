@@ -36,8 +36,8 @@ const Usuarios = () => {
       }
       const config = { headers: { Authorization: `Bearer ${token}` } };
       const [usuariosRes, departamentosRes] = await Promise.all([
-        axios.get('http://localhost:3001/usuarios', config),
-        axios.get('http://localhost:3001/departamentos')
+        axios.get('/api/usuarios', config),
+        axios.get('/api/departamentos')
       ]);
       setUsuarios(usuariosRes.data.data || []);
       setDepartamentos(departamentosRes.data.data || []);
@@ -90,7 +90,7 @@ const Usuarios = () => {
       const token = localStorage.getItem('token');
       const config = { headers: { Authorization: `Bearer ${token}` } };
       const res = await axios.put(
-        `http://localhost:3001/usuarios/${editingUser._id}`,
+        `/api/usuarios/${editingUser._id}`,
         {
           nombre: editForm.nombre,
           email: editForm.email,
@@ -119,7 +119,7 @@ const Usuarios = () => {
       const token = localStorage.getItem('token');
       const config = { headers: { Authorization: `Bearer ${token}` } };
       const res = await axios.patch(
-        `http://localhost:3001/usuarios/${user._id}/baja`,
+        `/api/usuarios/${user._id}/baja`,
         {},
         config
       );

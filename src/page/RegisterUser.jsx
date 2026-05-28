@@ -19,7 +19,7 @@ const RegisterUser = () => {
   const fetchDepartamentos = async () => {
     setLoadingDeptos(true);
     try {
-      const res = await axios.get('http://localhost:3001/departamentos');
+      const res = await axios.get('/api/departamentos');
       setDepartamentos(res.data.data || []);
     } catch (err) {
       console.error('Error cargando departamentos', err);
@@ -63,7 +63,7 @@ const RegisterUser = () => {
 
     setStatus('enviando');
     try {
-      await axios.post('http://localhost:3001/auth/register', {
+      await axios.post('/api/auth/register', {
         nombre: form.nombre,
         email: form.email,
         password: form.password,

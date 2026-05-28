@@ -13,7 +13,7 @@ const Login = ({ onLoginSuccess }) => {
     setError(null);
     setLoading(true);
     try {
-      const res = await axios.post('http://localhost:3001/auth/login', { email, password });
+      const res = await axios.post('/api/auth/login', { email, password });
       const token = res.data.data.token;
       localStorage.setItem('token', token);
       axios.defaults.headers.common.Authorization = `Bearer ${token}`;

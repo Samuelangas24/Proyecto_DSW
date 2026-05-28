@@ -16,7 +16,7 @@ const Registro = () => {
   const fetchDepartamentos = async () => {
     setLoadingDeptos(true);
     try {
-      const res = await axios.get('http://localhost:3001/departamentos');
+      const res = await axios.get('/api/departamentos');
       setDepartamentos(res.data.data || []);
     } catch (err) {
       console.error('Error cargando departamentos', err);
@@ -56,7 +56,7 @@ const Registro = () => {
         estado: 'Recibido'
       };
 
-      const res = await axios.post('http://localhost:3001/registro', payload, config);
+      const res = await axios.post('/api/registro', payload, config);
       setStatus('ok');
       console.log('Respuesta backend:', res.data);
       setForm({ remitente: '', asunto: '', descripcion: '', departamentoAsignado: '', estado: 'Recibido' });

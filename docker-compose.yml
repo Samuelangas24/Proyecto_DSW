@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  db:
+    image: mongo:6
+    container_name: equipo2C-db
+    restart: unless-stopped
+    volumes:
+      - ./mongo_data:/data/db
+    networks:
+      - mern_net
+
+  app:
+    build: .
+    container_name: equipo2C-app
+    restart: unless-stopped
+    ports:
+      - "8110:3001"
+    environment:
+      - MONGO_URI=mongodb://db:27017/oficialia
+      - PORT=3001
+      - JWT_SECRET=super_secreto_para_el_laboratorio_12345
+    depends_on:
+      - db
+    networks:
+      - mern_net
+
+networks:
+  mern_net:
+    driver: bridge

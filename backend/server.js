@@ -33,15 +33,23 @@ app.get('/', (req, res) => {
     res.json({ mensaje: 'API Oficialia DSW funcionando' });
 });
 
-app.use('/auth', authRoutes);
-app.use('/', authRoutes);
-app.use('/usuarios', usuariosRoutes);
-app.use('/registro', documentosRoutes);
-app.use('/documentos', documentosRoutes);
-app.use('/bandeja', documentosRoutes);
-app.use('/departamentos', departamentosRoutes);
-app.use('/turnos', turnosRoutes);
-app.use('/reportes', reportesRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/usuarios', usuariosRoutes);
+app.use('/api/registro', documentosRoutes);
+app.use('/api/documentos', documentosRoutes);
+app.use('/api/bandeja', documentosRoutes);
+app.use('/api/departamentos', departamentosRoutes);
+app.use('/api/turnos', turnosRoutes);
+app.use('/api/reportes', reportesRoutes);
+
+const path = require('path');
+// Servir archivos estaticos del frontend (React)
+app.use(express.static(path.join(__dirname, '../build')));
+
+// Para cualquier otra ruta, devolver el index.html de React
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../build', 'index.html'));
+});
 
 const PORT = process.env.PORT || 3001;
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/oficialia';
