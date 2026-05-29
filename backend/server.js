@@ -7,6 +7,8 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const http = require('http');
 const bcrypt = require('bcryptjs');
+const path = require('path'); // Movido arriba para mejor organización
+
 const User = require('./models/User');
 const { verifyToken } = require('./middlewares/auth');
 
@@ -27,16 +29,19 @@ app.use((req, res, next) => {
     next();
 });
 
-// Rutas publicas (no requieren token)
+// 1. Archivos estáticos de React (PÚBLICOS)
+// Esto permite que el navegador descargue el CSS y JS de tu página web sin pedir token.
+app.use(express.static(path.join(__dirname, '../build')));
+
+// 2. Rutas API Públicas (Login/Registro)
 app.use('/api/auth', authRoutes);
 
-// Proteger todas las rutas debajo de esta linea
-app.use(verifyToken);
+// 3. PROTECCIÓN DE API (¡Corrección Clave!)
+// Al agregar '/api', le decimos a Express que SOLO pida token para los datos del backend,
+// dejando que las URLs de la interfaz web funcionen libremente.
+app.use('/api', verifyToken);
 
-app.get('/', (req, res) => {
-    res.json({ mensaje: 'API Oficialia DSW funcionando' });
-});
-
+// 4. Rutas API Protegidas
 app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/registro', documentosRoutes);
 app.use('/api/documentos', documentosRoutes);
@@ -45,17 +50,11 @@ app.use('/api/departamentos', departamentosRoutes);
 app.use('/api/turnos', turnosRoutes);
 app.use('/api/reportes', reportesRoutes);
 
-const path = require('path');
-// Servir archivos estaticos del frontend (React)
-app.use(express.static(path.join(__dirname, '../build')));
-
-// Para cualquier otra ruta que no sea de la API, devolver el index.html de React
-app.use((req, res, next) => {
-    if (req.method === 'GET' && !req.path.startsWith('/api/')) {
-        res.sendFile(path.join(__dirname, '../build', 'index.html'));
-    } else {
-        res.status(404).json({ error: 'Ruta no encontrada' });
-    }
+// 5. CATCH-ALL (React Router)
+// Si la ruta no fue ninguna de las de arriba, devolvemos tu aplicación de React.
+// Borramos el app.get('/') que tenías para que esto funcione correctamente.
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../build', 'index.html'));
 });
 
 const PORT = process.env.PORT || 3001;
