@@ -16,13 +16,13 @@ Este proyecto es una aplicación web Full-Stack diseñada para la modernización
 
 La base de datos se inicializa con los siguientes usuarios de prueba para verificar los diferentes niveles de acceso:
 
-| Rol | Correo / Email | Contraseña | Permisos |
-| :--- | :--- | :--- | :--- |
-| **Administrador** | `admin@local` | `admin123` | Acceso total (crear documentos, departamentos y usuarios). |
-| **Oficialia** | `oficialia@tec.local` | `demo123` | Puede crear documentos y turnarlos. |
-| **Departamento (Sistemas)** | `jefatura.sistemas@tec.local` | `demo123` | Puede atender documentos del departamento asignado. |
-| **Departamento (Servicios Escolares)** | `servicios.escolares@tec.local` | `demo123` | Puede atender documentos del departamento asignado. |
-| **Usuario** | `analista@tec.local` | `demo123` | Acceso basico de consulta. |
+| Rol                                    | Correo / Email                  | Contraseña | Permisos                                                   |
+| :------------------------------------- | :------------------------------ | :--------- | :--------------------------------------------------------- |
+| **Administrador**                      | `admin@local`                   | `admin123` | Acceso total (crear documentos, departamentos y usuarios). |
+| **Oficialia**                          | `oficialia@tec.local`           | `demo123`  | Puede crear documentos y turnarlos.                        |
+| **Departamento (Sistemas)**            | `jefatura.sistemas@tec.local`   | `demo123`  | Puede atender documentos del departamento asignado.        |
+| **Departamento (Servicios Escolares)** | `servicios.escolares@tec.local` | `demo123`  | Puede atender documentos del departamento asignado.        |
+| **Usuario**                            | `analista@tec.local`            | `demo123`  | Acceso basico de consulta.                                 |
 
 ---
 
@@ -39,20 +39,25 @@ La base de datos se inicializa con los siguientes usuarios de prueba para verifi
 El proyecto está dividido en dos partes. Necesitas **dos terminales** abiertas:
 
 ### Terminal 1: Iniciar el Backend (Servidor)
+
 ```bash
 cd backend
 npm run seed
 npm install
 node server.js
 ```
+
 > El servidor se levantará en `http://localhost:3001` y se conectará automáticamente a MongoDB.
 
 ### Terminal 2: Iniciar el Frontend (React)
+
 Abre otra terminal en la carpeta principal del proyecto:
+
 ```bash
 npm install
 npm start
 ```
+
 > La aplicación visual se abrirá en `http://localhost:3000`.
 
 ---
