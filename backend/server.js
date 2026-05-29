@@ -53,8 +53,12 @@ app.use('/api/reportes', reportesRoutes);
 // 5. CATCH-ALL (React Router)
 // Si la ruta no fue ninguna de las de arriba, devolvemos tu aplicación de React.
 // Borramos el app.get('/') que tenías para que esto funcione correctamente.
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../build', 'index.html'));
+app.use((req, res) => {
+    if (req.method === 'GET') {
+        res.sendFile(path.join(__dirname, '../build', 'index.html'));
+    } else {
+        res.status(404).json({ error: 'Ruta no encontrada' });
+    }
 });
 
 const PORT = process.env.PORT || 3001;
