@@ -5,3 +5,5 @@ build
 .gitignore
 .env
 backend/node_modules
+mongo_data
+mongo_data/
