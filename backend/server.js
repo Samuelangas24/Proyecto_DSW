@@ -31,7 +31,7 @@ app.use((req, res, next) => {
 
 // 1. Archivos estáticos de React (PÚBLICOS)
 // Esto permite que el navegador descargue el CSS y JS de tu página web sin pedir token.
-app.use(express.static(path.join(__dirname, '../build')));
+app.use(express.static(path.join(__dirname, process.env.NODE_ENV === 'production' ? 'build' : '../build')));
 
 // 2. Rutas API Públicas (Login/Registro)
 app.use('/api/auth', authRoutes);
@@ -55,7 +55,7 @@ app.use('/api/reportes', reportesRoutes);
 // Borramos el app.get('/') que tenías para que esto funcione correctamente.
 app.use((req, res) => {
     if (req.method === 'GET') {
-        res.sendFile(path.join(__dirname, '../build', 'index.html'));
+        res.sendFile(path.join(__dirname, process.env.NODE_ENV === 'production' ? 'build' : '../build', 'index.html'));
     } else {
         res.status(404).json({ error: 'Ruta no encontrada' });
     }

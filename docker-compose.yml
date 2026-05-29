@@ -17,6 +17,7 @@ services:
     ports:
       - "8110:3001"
     environment:
+      - NODE_ENV=production
       - MONGO_URI=mongodb://db:27017/oficialia
       - PORT=3001
       - JWT_SECRET=super_secreto_para_el_laboratorio_12345
