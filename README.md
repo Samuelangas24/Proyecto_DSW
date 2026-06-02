@@ -1,10 +1,10 @@
 ## EQUIPO 2C 
-Celis Delgado Jorge Eduardo 21160599
-Ramirez Garcia Yaxche Itzamna  22161216
-Pérez Carrasco Samuel 20161293
-Manzano Pablo Diego 19161331
-Diego Vargas Jiménez 20161360
-Sebastian Ochoa Jose Angel 22161249
+-Celis Delgado Jorge Eduardo 21160599
+-Ramirez Garcia Yaxche Itzamna  22161216
+-Pérez Carrasco Samuel 20161293
+-Manzano Pablo Diego 19161331
+-Diego Vargas Jiménez 20161360
+-Sebastian Ochoa Jose Angel 22161249
 
 # LINK DE PROYECTO FINAL 
 https://equipo2c.itolab.lat/
