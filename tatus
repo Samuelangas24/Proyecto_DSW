@@ -1,0 +1,45 @@
+[33mfce1348[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdesarrollo-samuel[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Merge pull request #22 from Samuelangas24/develop
+[33m57d15ce[m[33m ([m[1;31morigin/develop[m[33m)[m Merge pull request #21 from Samuelangas24/arquitectura-celis
+[33m5dab3d1[m[33m ([m[1;31morigin/arquitectura-celis[m[33m)[m Merge origin/develop ya quedo celis
+[33md08591d[m Mejoras UI sidebar y fondo animado celis
+[33m74090b5[m Merge pull request #20 from Samuelangas24/develop
+[33m282a7fb[m Merge pull request #19 from Samuelangas24/desarrollo-yaxche
+[33md5c8890[m[33m ([m[1;31morigin/desarrollo-yaxche[m[33m)[m ✨ Feat: Add JSON download button and search filters
+[33mec877cb[m Merge pull request #18 from Samuelangas24/develop
+[33m495cffa[m Merge pull request #17 from Samuelangas24/desarrollo-yaxche
+[33md96234d[m ✨ Feat: Add delete button
+[33mf84aeaf[m Merge pull request #16 from Samuelangas24/develop
+[33m63f959c[m Merge pull request #15 from Samuelangas24/desarrollo-yaxche
+[33mf2202f9[m ✨ Feat: Modules and services
+[33m1ecc576[m Merge pull request #14 from Samuelangas24/develop
+[33me767caf[m Merge pull request #13 from Samuelangas24/desarrollo-samuel
+[33m5e2c381[m[33m ([m[1;31morigin/desarrollo-samuel[m[33m)[m utlimas actualizaciones
+[33m7e743b1[m[33m ([m[1;31morigin/desarrollo-diego[m[33m)[m Merge pull request #12 from Samuelangas24/desarrollo-angel
+[33md3dfdce[m[33m ([m[1;31morigin/desarrollo-angel[m[33m)[m Merge branch 'main' into desarrollo-angel
+[33m09b6df3[m Commit API:Creacion de Endpoits: crearUsuarios, listarUsuarios, asignarTareas, listasTareas
+[33m0257549[m Agregar asignación de usuarios y soporte de departamentos
+[33mf2721e0[m Merge pull request #11 from Samuelangas24/desarrollo-samuel
+[33mc9de69d[m[33m ([m[1;32marquitectura-celis[m[33m)[m feat: mejorar UI y funcionalidades - dashboard enriquecido, sidebar con roles, reportes con filtros y exportacion JSON, bandeja con busqueda avanzada
+[33m82aceb2[m Validaciones, delete, filtros y paginacion backend-celis
+[33m83b53cd[m[33m ([m[1;32mdevelop[m[33m)[m Merge pull request #10 from Samuelangas24/main
+[33m0b1703d[m Merge pull request #9 from Samuelangas24/develop
+[33m7319e6c[m Merge pull request #8 from Samuelangas24/main
+[33m67df89f[m Merge pull request #7 from Samuelangas24/develop
+[33m569412f[m Merge pull request #6 from Samuelangas24/feature/security
+[33m4e6aed0[m ✨ Feat: Implement role system
+[33mb8c6b3e[m Merge pull request #5 from Samuelangas24/develop
+[33me39c039[m Merge pull request #4 from Samuelangas24/feature/shifts
+[33m70d60bb[m ✨ Feat: Add departments and shifts
+[33me125477[m Merge pull request #3 from Samuelangas24/develop
+[33mceb6082[m Merge branch 'main' into develop
+[33m98530b1[m Merge pull request #2 from Samuelangas24/feature/folio
+[33m0478eb7[m ✨ Feat: Add automatic folio
+[33m4a29e43[m[33m ([m[1;32mmain[m[33m)[m Proyecto final: avances en backend y frontend
+[33m4020d69[m Merge cambios remotos
+[33ma1c824a[m Merge pull request #1 from Samuelangas24/arquitectura-celis
+[33m0adad0d[m arquitectura inicial y backend base
+[33mf6c85cd[m Change support contact details in README
+[33m8e63cc3[m Add README.md with project setup and details
+[33mcb321df[m Commit inicial - Sistema de Gestión Documental
+[33m50f5b2f[m chrome: estructura inicial de carpetas
+[33m0e1db31[m Inicio del proyecto
